@@ -1,0 +1,26 @@
+#!/bin/bash
+
+#SBATCH --time=72:00:00
+#SBATCH --account=nrc_const__gpu_v100
+#SBATCH --partition=gpu_v100
+#SBATCH --gpus=1
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --mem=50G
+#SBATCH --array=0
+#SBATCH --output=Hindcast_models/Casr/logs/log_search2_%A_%a.out
+
+# === Setup ===
+source ~/.bashrc
+
+# Configs directory (update this if you move the files)
+CONFIG_DIR="Hindcast_models/Casr/configs"
+LOG_FILE="training_scores.txt"
+
+# Construct config filename based on array task ID
+CONFIG_NAME=$(printf "config_%d.yml" $SLURM_ARRAY_TASK_ID)
+
+# === Run training ===
+python Hindcast_models/Casr/model_train.py \
+  --config "$CONFIG_DIR/$CONFIG_NAME" \
+  --log_output "$LOG_FILE"
